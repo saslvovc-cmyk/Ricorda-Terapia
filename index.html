@@ -1107,8 +1107,24 @@
             return `${y}-${m}-${d}`;
         }
 
+        function safeGetJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed !== null && parsed !== undefined ? parsed : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function getMedTimes(med) {
+            if (!med || !Array.isArray(med.times) || med.times.length === 0) return ['09:00'];
+            return med.frequencyType === 'daily' ? med.times.filter(Boolean) : [med.times[0] || '09:00'];
+        }
+
         function getSnoozedAlarms() {
-            return JSON.parse(localStorage.getItem('snoozedAlarms') || '{}');
+            return safeGetJSON('snoozedAlarms', {});
         }
 
         function saveSnoozedAlarms(map) {
@@ -1116,7 +1132,7 @@
         }
 
         function getDismissedAlarms() {
-            return JSON.parse(localStorage.getItem('dismissedAlarms') || '{}');
+            return safeGetJSON('dismissedAlarms', {});
         }
 
         function saveDismissedAlarms(map) {
@@ -1363,8 +1379,10 @@
                 </div>
             `;
 
+            const modalEl = document.getElementById('modal');
+            modalEl.scrollTop = 0;
             document.getElementById('modalOverlay').classList.add('active');
-            document.getElementById('modal').classList.add('active');
+            modalEl.classList.add('active');
         }
 
         function takeMedicineFromModal() {
@@ -1636,8 +1654,10 @@
                 </div>
             `;
 
+            const modalEl = document.getElementById('modal');
+            modalEl.scrollTop = 0;
             document.getElementById('modalOverlay').classList.add('active');
-            document.getElementById('modal').classList.add('active');
+            modalEl.classList.add('active');
         }
 
         function updateFrequencyInputs() {
@@ -1789,7 +1809,8 @@
 
         // Storage functions
         function getMedicines() {
-            return JSON.parse(localStorage.getItem('medicines') || '[]');
+            const list = safeGetJSON('medicines', []);
+            return Array.isArray(list) ? list : [];
         }
 
         function saveMedicines(medicines) {
@@ -1797,7 +1818,8 @@
         }
 
         function getHistory() {
-            return JSON.parse(localStorage.getItem('medicineHistory') || '[]');
+            const list = safeGetJSON('medicineHistory', []);
+            return Array.isArray(list) ? list : [];
         }
 
         function saveHistory(history) {
@@ -1826,7 +1848,7 @@
             const todayMeds = [];
             medicines.forEach(med => {
                 if (isMedicineScheduledForDate(med, now)) {
-                    const times = med.frequencyType === 'daily' ? med.times : [med.times[0]];
+                    const times = getMedTimes(med);
                     times.forEach(time => {
                         todayMeds.push({ ...med, displayTime: time, todayStr });
                     });
@@ -2307,7 +2329,7 @@
 
                     if (!isMedicineScheduledForDate(med, checkDate)) continue;
 
-                    const times = med.frequencyType === 'daily' ? med.times : [med.times[0]];
+                    const times = getMedTimes(med);
                     for (const time of times) {
                         const [hours, minutes] = time.split(':');
                         const doseTime = new Date(checkDate);
@@ -2698,7 +2720,7 @@
                 if (med.quantity === 0) return;
                 if (!isMedicineScheduledForDate(med, now)) return;
 
-                const times = med.frequencyType === 'daily' ? med.times : [med.times[0]];
+                const times = getMedTimes(med);
                 const createdAt = med.createdAt ? new Date(med.createdAt) : new Date(0);
 
                 times.forEach(time => {
@@ -2891,8 +2913,10 @@
                 </div>
             `;
 
+            const modalEl = document.getElementById('modal');
+            modalEl.scrollTop = 0;
             document.getElementById('modalOverlay').classList.add('active');
-            document.getElementById('modal').classList.add('active');
+            modalEl.classList.add('active');
         }
 
         function handleAddAppointment(e) {
@@ -2920,7 +2944,8 @@
         }
 
         function getAppointments() {
-            return JSON.parse(localStorage.getItem('appointments') || '[]');
+            const list = safeGetJSON('appointments', []);
+            return Array.isArray(list) ? list : [];
         }
 
         function saveAppointments(appointments) {
@@ -3053,8 +3078,10 @@
                 </div>
             `;
 
+            const modalEl = document.getElementById('modal');
+            modalEl.scrollTop = 0;
             document.getElementById('modalOverlay').classList.add('active');
-            document.getElementById('modal').classList.add('active');
+            modalEl.classList.add('active');
         }
 
         function handleAddPrescription(e) {
@@ -3081,7 +3108,8 @@
         }
 
         function getPrescriptions() {
-            return JSON.parse(localStorage.getItem('prescriptions') || '[]');
+            const list = safeGetJSON('prescriptions', []);
+            return Array.isArray(list) ? list : [];
         }
 
         function savePrescriptions(prescriptions) {
@@ -3302,8 +3330,10 @@
                 </div>
             `;
 
+            const modalEl = document.getElementById('modal');
+            modalEl.scrollTop = 0;
             document.getElementById('modalOverlay').classList.add('active');
-            document.getElementById('modal').classList.add('active');
+            modalEl.classList.add('active');
         }
 
         function confirmResetApp() {
